@@ -107,20 +107,24 @@ const SettingsPanel = () => {
                   </span>
                 </div>
                 <p className="text-slate-400 text-sm mb-4">
-                  调整候车区域的显示尺寸，可随时切换
+                  调整候车区域的显示尺寸，游戏开始前可修改
                 </p>
                 <div className="grid grid-cols-3 gap-3">
                   {(Object.keys(WAITING_AREA_SIZES) as WaitingAreaSize[]).map(
                     (size) => (
                       <button
                         key={size}
-                        onClick={() =>
-                          updatePlatformConfig({ waitingAreaSize: size })
-                        }
+                        onClick={() => {
+                          if (!isIdle) return;
+                          updatePlatformConfig({ waitingAreaSize: size });
+                        }}
+                        disabled={!isIdle}
                         className={`px-4 py-3 rounded-xl font-medium text-sm transition-all ${
                           platformConfig.waitingAreaSize === size
                             ? "bg-gradient-to-r from-subway-accent to-cyan-600 text-white shadow-lg shadow-subway-accent/30"
-                            : "bg-slate-700/50 text-slate-300 hover:bg-slate-600/60 border border-slate-600/40"
+                            : isIdle
+                              ? "bg-slate-700/50 text-slate-300 hover:bg-slate-600/60 border border-slate-600/40"
+                              : "bg-slate-800/50 text-slate-500 border border-slate-700/40 cursor-not-allowed opacity-50"
                         }`}
                       >
                         {WAITING_AREA_SIZES[size].label}
@@ -128,6 +132,11 @@ const SettingsPanel = () => {
                     ),
                   )}
                 </div>
+                {!isIdle && (
+                  <p className="text-subway-warning text-xs mt-3 flex items-center gap-1">
+                    ⚠️ 游戏进行中无法修改候车区大小，请重新开始游戏
+                  </p>
+                )}
               </div>
             </div>
           </section>

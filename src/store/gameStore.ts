@@ -576,18 +576,18 @@ export const useGameStore = create<GameState>((set, get) => ({
 
   updatePlatformConfig: (config: Partial<PlatformConfig>) => {
     const state = get();
-    const newConfig = { ...state.platformConfig, ...config };
 
-    if (state.phase === "idle") {
-      set({
-        platformConfig: newConfig,
-        cars: createInitialCars(
-          newConfig.carCount ?? state.platformConfig.carCount,
-        ),
-      });
-    } else {
-      set({ platformConfig: newConfig });
+    if (state.phase !== "idle") {
+      return;
     }
+
+    const newConfig = { ...state.platformConfig, ...config };
+    set({
+      platformConfig: newConfig,
+      cars: createInitialCars(
+        newConfig.carCount ?? state.platformConfig.carCount,
+      ),
+    });
   },
 
   toggleAISuggestions: () => {
